@@ -25,10 +25,10 @@ export function mailtoLink(subject?: string, body?: string) {
 
 export const NAV = [
   { label: 'Services', href: '#services' },
-  { label: 'Our Story', href: '#about' },
+  { label: 'A day with us', href: '#day' },
+  { label: 'Story', href: '#story' },
   { label: 'Process', href: '#process' },
   { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#contact' },
 ]
 
 export type ServiceId = 'calling' | 'software' | 'ads' | 'tiktok' | 'ebay'
@@ -236,3 +236,71 @@ export const FAQS = [
     a: 'Every project is scoped individually. Once we understand your goals, we share a clear written quote before any work starts, so there are no surprises.',
   },
 ]
+
+/** Which real clip or photo illustrates each service */
+export const SERVICE_MEDIA: Record<ServiceId, { clip?: import('./components/Media').ClipName; photo?: import('./components/Media').PhotoName }> = {
+  calling: { clip: 'x-calling' },
+  software: { clip: 'x-code' },
+  ads: { photo: 'service-ads' },
+  tiktok: { photo: 'service-tiktok' },
+  ebay: { clip: 'x-packing' },
+}
+
+export const SERVICE_TAGS: Record<ServiceId, string[]> = {
+  calling: ['Outbound', 'Appointments', 'CRM notes'],
+  software: ['Websites', 'Web apps', 'Integrations'],
+  ads: ['Google', 'Meta', 'Tracking'],
+  tiktok: ['Listings', 'Creators', 'Live'],
+  ebay: ['Listings', 'Pricing', 'Feedback'],
+}
+
+/**
+ * "A day with us": an example of how one US workday can be planned across both clocks.
+ * Times are Eastern Standard Time and Pakistan Standard Time (10 hours apart in winter).
+ */
+export const DAY = [
+  {
+    et: '09:00',
+    pk: '19:00',
+    title: 'The phones start.',
+    body: 'Our callers work your list during your business hours, with a script written for your market, and log every conversation.',
+    media: { clip: 'x-calling2' as const },
+  },
+  {
+    et: '11:30',
+    pk: '21:30',
+    title: 'Budgets get checked.',
+    body: 'Google and Meta campaigns are paced, trimmed and re-pointed at what is selling, before the afternoon spend kicks in.',
+    media: { photo: 'bento-reports' as const },
+  },
+  {
+    et: '14:00',
+    pk: '00:00',
+    title: 'The stores keep moving.',
+    body: 'eBay and TikTok Shop listings, prices, buyer messages and returns are handled while your customers are shopping.',
+    media: { clip: 'service-ebay' as const },
+  },
+  {
+    et: '17:00',
+    pk: '03:00',
+    title: 'You hear from us.',
+    body: 'A plain-language update on WhatsApp: calls made, meetings booked, spend and sales. No dashboards to decode.',
+    media: { photo: 'bento-chat' as const },
+  },
+  {
+    et: '02:00',
+    pk: '12:00',
+    title: 'We build while you sleep.',
+    body: 'Websites, dashboards and integrations move forward in Pakistan’s daytime, ready for review when you wake up.',
+    media: { clip: 'x-code2' as const },
+  },
+]
+
+export const FACTS = [
+  { value: '15', unit: 'years', label: 'running our own iPhone store business in the USA' },
+  { value: '5', unit: 'services', label: 'calls, software, ads, TikTok Shop and eBay under one roof' },
+  { value: '1', unit: 'team', label: 'and one WhatsApp thread for everything' },
+  { value: '0', unit: 'cost', label: 'for the first consultation, with a written quote before work starts' },
+]
+
+export const CHANNELS = ['Google Ads', 'Facebook', 'Instagram', 'TikTok Shop', 'eBay', 'Cold Calling', 'Web Apps', 'Lead Generation'] as const

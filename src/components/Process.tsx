@@ -1,37 +1,26 @@
 import { PROCESS } from '../site'
-import { Photo } from './Media'
-import './Process.css'
 
 export default function Process() {
   return (
-    <section className="process" id="process">
-      {/* Team-at-work photo, dimmed under the brand navy so the headline stays readable */}
-      <div className="process__backdrop" aria-hidden>
-        <Photo name="process-team" sizes="100vw" />
-      </div>
-
-      <div className="process__head">
-        <p className="t-btn-s eyebrow process__eyebrow" data-reveal>
-          How we work
-        </p>
-        <h2 className="t-xl process__title" data-reveal>
-          <span className="process__solid">Simple</span> <span className="text-outline">to start</span>
-          <br />
-          <span className="text-outline">Clear</span> <span className="process__solid">all the way</span>
-        </h2>
-      </div>
-
-      <div className="process__track">
-        {/* the line fills in as the steps scroll through the viewport */}
-        <div className="process__line" aria-hidden>
-          <div className="process__progress" data-process-progress />
+    <section className="process light" id="process" aria-labelledby="process-title">
+      <div className="wrap process__grid">
+        <div className="process__side">
+          <p className="eyebrow">
+            <span className="dot" /> How we start
+          </p>
+          <h2 id="process-title" className="sec-title sec-title--dark">
+            From hello to <em>live</em> in four steps.
+          </h2>
+          <p className="sec-lede sec-lede--dark">No lock-in to begin, no jargon along the way, and a written quote before any work starts.</p>
         </div>
-        <ol className="process__steps" data-stagger>
-          {PROCESS.map((step, i) => (
-            <li key={step.title} className="process__step">
-              <span className="process__dot">{i + 1}</span>
-              <h3 className="t-h4">{step.title}</h3>
-              <p className="t-body-m">{step.body}</p>
+        <ol className="steps">
+          {PROCESS.map((p, i) => (
+            <li className="step" key={p.title} data-step>
+              <span className="step__num">0{i + 1}</span>
+              <div>
+                <h3 className="step__title">{p.title}</h3>
+                <p className="step__text">{p.body}</p>
+              </div>
             </li>
           ))}
         </ol>

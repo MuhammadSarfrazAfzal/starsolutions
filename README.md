@@ -4,10 +4,11 @@ One-page website for **Starsolutions**, Jhelum: cold calling, software developme
 Google & Facebook ads, TikTok Shop and eBay store management, backed by 15 years of
 running our own iPhone store business in the USA.
 
-Built on the Conscellence landing page template (React + TypeScript + Vite). The
-template's colours, fonts, logo style and light look are kept; on top of it the site adds
-a live 3D star, stacking service cards, a scroll-driven gallery, a process timeline,
-scroll animations and WhatsApp click-to-chat.
+React + TypeScript + Vite. The 2026 redesign is built around one idea: **a growth team in
+Jhelum that works on its US clients' clock**. Dark, cinematic look (ink + bone + the
+Starsolutions blue), Inter Tight with Instrument Serif italics, real Pexels footage and
+photos only (see `MEDIA_CREDITS.md`), live New York / Jhelum clocks, GSAP + Lenis motion,
+and WhatsApp click-to-chat everywhere.
 
 ## Contact details
 
@@ -30,36 +31,36 @@ npm run lint
 
 ```
 src/
-  site.ts                 contact details, services, process, FAQ copy + link helpers
-  index.css               design tokens (Figma variables) + text styles
-  App.tsx                 page composition + scroll motion
+  site.ts                 contact details and all page copy + link helpers
+  index.css               design tokens, fonts, base styles, film grain
+  App.css                 every section's styles
+  App.tsx                 page composition
   hooks/
-    useScrollMotion.ts    Lenis smooth scroll + GSAP ScrollTrigger animations
+    useMotion.ts          Lenis smooth scroll + GSAP: hero intro, word-by-word manifesto,
+                          pinned sideways "day" reel, parallax, counters, reveals
     usePrefersReducedMotion.ts
   components/
-    ui.tsx / ui.css       EmailForm, OutlineButton, Logo, floating WhatsApp button styles
-    Icons.tsx             small inline icons (currentColor)
-    Header.tsx            fixed header, mobile menu, reading progress bar
-    Hero.tsx              hero copy, info pills, twinkling starfield
-    Star3D.tsx            lazy loader, flat-star fallback, pause when off screen
-    StarScene.tsx         three.js / react-three-fiber star with orbits (separate chunk)
-    Marquee.tsx           two scroll-reactive strips of channels, each linking to its service card
-    BrandIcons.tsx        single-colour platform glyphs (Simple Icons, CC0)
-    Problems.tsx          problem -> fix cards, pinned sideways scroll on wide screens
-    Media.tsx             responsive AVIF/WebP photos + lazy, muted looping videos
-    Services.tsx          stacking service cards (real photo or video each) + free consultation
-    Gallery.tsx           three photo/tile columns that move up and down with scroll
-    About.tsx             "Our Story": 15-year counter, lessons, phone-retail photo
-    WorkingWithUs.tsx     "Working With Us": without/with drag comparison + bento grid
-    Process.tsx           four-step timeline whose line fills on scroll, photo backdrop
-    Faq.tsx               FAQ accordion
-    Contact.tsx           contact details + WhatsApp / email form
-    Footer.tsx            link columns + outline wordmark
-    WhatsAppButton.tsx    floating "Chat with us" button
-  assets/
-    icons/                SVG icons and the Starsolutions mark
-    images/               hero background
-    media/                stock photos and videos (sources + licence in MEDIA_CREDITS.md)
+    Header.tsx            fixed header, underline links, full-screen mobile menu
+    Hero.tsx              full-bleed NYC night video, headline, live NY/Jhelum clocks, channel ticker
+    Clock.tsx             time-zone helpers for the live clocks
+    Loader.tsx            opening: the Star Solutions logo film, once per visit, with Skip
+    BrandOutro.tsx        footer: logo film that plays once and rests on the logo, replay with sound
+    Cursor.tsx            desktop follower cursor with labels + magnetic buttons
+    Statement.tsx         "Why Starsolutions" manifesto that lights up as you scroll
+    RevealVideo.tsx       "Real people. Real calls." clip that grows to full screen on scroll
+    ServiceIndex.tsx      big service index; pointer-following video preview, expandable rows
+    Day.tsx               "One workday. Two clocks." pinned horizontal reel (stacks on mobile)
+    Story.tsx             15-year story, photos, lessons, facts band
+    Compare.tsx           five vendors vs one team
+    Process.tsx           four steps with sticky heading
+    Faq.tsx               accordion
+    Finale.tsx            skyline video call to action, contact details, footer, WhatsApp button
+    Brief.tsx             brief builder: pick services, add details, send as WhatsApp or email
+    Media.tsx             <Photo> (AVIF/WebP) and <Clip> (lazy muted loop, poster for reduced motion)
+    Icons.tsx             small inline icons
+  assets/brand/           logo stills cut from the logo film
+  assets/media/           photos and clips (credits in MEDIA_CREDITS.md)
+public/og.jpg             social share image (1200x630)
 ```
 
 ## Motion and 3D

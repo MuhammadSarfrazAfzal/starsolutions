@@ -1,0 +1,244 @@
+import type { RefObject } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
+import Lenis from 'lenis'
+import logoFull from '../assets/media/brand-logo.mp4'
+import logoSmall from '../assets/media/brand-logo-960.mp4'
+
+/** Lighter encode of the logo film on small screens */
+const introSrc = () => (window.innerWidth < 900 ? logoSmall : logoFull)
+
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
+const MOTION_OK = '(prefers-reduced-motion: no-preference)'
+
+/**
+ * All page motion in one place. Components keep plain markup and opt in with data attributes.
+ * Nothing here runs for visitors who prefer reduced motion; the page is complete without it.
+ */
+export function useMotion(scope: RefObject<HTMLElement | null>) {
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+
+      mm.add(MOTION_OK, () => {
+        // Smooth scroll on GSAP's ticker so ScrollTrigger stays in sync
+        const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -72 } })
+        lenis.on('scroll', ScrollTrigger.update)
+        const raf = (t: number) => lenis.raf(t * 1000)
+        gsap.ticker.add(raf)
+        gsap.ticker.lagSmoothing(0)
+
+        // Hero intro, held until the logo film has played
+        const hero = gsap
+          .timeline({ paused: true, defaults: { ease: 'expo.out' } })
+          .from('[data-hero-media]', { scale: 1.18, duration: 2.4 }, 0)
+          .from('.hero__title .line > span', { yPercent: 115, rotate: 3, duration: 1.4, stagger: 0.12 }, 0.15)
+          .from('[data-intro-nav]', { y: -20, opacity: 0, duration: 1.2 }, 0.3)
+          .from('[data-intro]', { y: 26, opacity: 0, duration: 1.1, stagger: 0.09 }, 0.55)
+
+        // Logo film as the opening, once per visit
+        const loader = document.querySelector<HTMLElement>('[data-loader]')
+        const video = loader?.querySelector<HTMLVideoElement>('[data-loader-video]')
+        const skip = loader?.querySelector<HTMLButtonElement>('[data-loader-skip]')
+        let seen = false
+        try {
+          seen = sessionStorage.getItem('ss-intro') === '1'
+        } catch {
+          /* storage blocked: just play it */
+        }
+        const introCleanup: (() => void)[] = []
+        if (loader && video && !seen) {
+          lenis.stop()
+          let done = false
+          let cancelled = false
+          const finish = () => {
+            if (done || cancelled) return
+            done = true
+            try {
+              sessionStorage.setItem('ss-intro', '1')
+            } catch {
+              /* ignore */
+            }
+            lenis.start()
+            hero.play(0)
+            gsap.to(loader, {
+              opacity: 0,
+              duration: 0.8,
+              ease: 'power2.out',
+              onComplete: () => {
+                loader.style.display = 'none'
+                video.pause()
+              },
+            })
+          }
+          let darkened = false
+          const onTime = () => {
+            // the film fades to black from about 3.3 s: take the backdrop down with it
+            if (!darkened && video.currentTime > 3.25) {
+              darkened = true
+              gsap.to(loader, { backgroundColor: '#000', duration: 0.7, ease: 'none' })
+            }
+          }
+          const safety = gsap.delayedCall(8, finish)
+          video.addEventListener('timeupdate', onTime)
+          video.addEventListener('ended', finish)
+          skip?.addEventListener('click', finish)
+          skip?.removeAttribute('tabindex')
+          video.src = introSrc()
+          video.play().catch((err: DOMException) => {
+            // autoplay blocked or the file failed: go straight to the page
+            if (err?.name !== 'AbortError') finish()
+          })
+          introCleanup.push(() => {
+            cancelled = true
+            safety.kill()
+            video.removeEventListener('timeupdate', onTime)
+            video.removeEventListener('ended', finish)
+            skip?.removeEventListener('click', finish)
+            video.pause()
+          })
+        } else {
+          if (loader) loader.style.display = 'none'
+          hero.play(0)
+        }
+
+        // Channel ticker: steady drift that speeds up and flips with scroll velocity
+        const ticker = document.querySelector<HTMLElement>('[data-ticker]')
+        if (ticker) {
+          ticker.style.animation = 'none'
+          const loop = gsap.to(ticker, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 })
+          ScrollTrigger.create({
+            onUpdate: (self) => {
+              const v = self.getVelocity() / 300
+              const boost = gsap.utils.clamp(-6, 6, v)
+              gsap.to(loop, { timeScale: (self.direction === -1 ? -1 : 1) * (1 + Math.abs(boost)), duration: 0.2, overwrite: true })
+              gsap.to(loop, { timeScale: self.direction === -1 ? -1 : 1, duration: 1.2, delay: 0.2 })
+            },
+          })
+        }
+
+        // Real people / real calls: framed clip grows to full screen, the line splits around it
+        const rvPin = document.querySelector<HTMLElement>('[data-rv-pin]')
+        if (rvPin) {
+          gsap
+            .timeline({ scrollTrigger: { trigger: rvPin, start: 'top top', end: '+=130%', pin: true, scrub: 0.6 } })
+            .fromTo('[data-rv-frame]', {
+                width: () => (window.innerWidth < 760 ? window.innerWidth * 0.62 : Math.min(window.innerWidth * 0.34, 460)),
+                height: () => (window.innerWidth < 760 ? window.innerHeight * 0.44 : Math.min(window.innerHeight * 0.46, 420)),
+                borderRadius: 24,
+              }, { width: () => window.innerWidth, height: () => window.innerHeight, borderRadius: 0, ease: 'power2.inOut' }, 0)
+            .to('[data-rv-left]', { xPercent: -60, opacity: 0, ease: 'power2.in' }, 0)
+            .to('[data-rv-right]', { xPercent: 60, opacity: 0, ease: 'power2.in' }, 0)
+            .fromTo('[data-rv-shade]', { opacity: 0 }, { opacity: 1 }, 0.5)
+            .fromTo('[data-rv-caption]', { y: 40, opacity: 0 }, { y: 0, opacity: 1 }, 0.65)
+        }
+
+        // Hero on scroll: video sinks and zooms, copy lifts away
+        const heroST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
+        gsap.to('[data-hero-media]', { yPercent: 18, scale: 1.08, ease: 'none', scrollTrigger: heroST })
+        gsap.to('[data-hero-content]', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: heroST })
+
+        // Manifesto words light up one by one
+        gsap.to('[data-words] .w', {
+          opacity: 1,
+          stagger: 0.08,
+          ease: 'none',
+          scrollTrigger: { trigger: '[data-words]', start: 'top 80%', end: 'bottom 45%', scrub: true },
+        })
+
+        // Generic entrance
+        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
+          gsap.from(el, {
+            y: 50,
+            opacity: 0,
+            duration: 1.2,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+          })
+        })
+
+        // Process steps
+        gsap.utils.toArray<HTMLElement>('[data-step]').forEach((el) => {
+          gsap.from(el, {
+            x: 40,
+            opacity: 0,
+            duration: 1.1,
+            ease: 'expo.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+          })
+        })
+
+        // Story photos drift at two speeds
+        gsap.to('[data-parallax] img', {
+          yPercent: -10,
+          ease: 'none',
+          scrollTrigger: { trigger: '.story__media', start: 'top bottom', end: 'bottom top', scrub: true },
+        })
+        gsap.fromTo(
+          '[data-parallax-slow]',
+          { y: 120 },
+          { y: -60, ease: 'none', scrollTrigger: { trigger: '.story__media', start: 'top bottom', end: 'bottom top', scrub: true } },
+        )
+
+        // 15-year counter
+        const count = document.querySelector<HTMLElement>('[data-count]')
+        if (count) {
+          const target = Number(count.dataset.count)
+          const o = { v: 0 }
+          gsap.to(o, {
+            v: target,
+            duration: 2.2,
+            ease: 'power3.out',
+            onUpdate: () => (count.textContent = String(Math.round(o.v)).padStart(2, '0')),
+            scrollTrigger: { trigger: count, start: 'top 85%', once: true },
+          })
+        }
+
+        // Finale: skyline zooms out as it arrives
+        gsap.fromTo(
+          '[data-finale-media]',
+          { scale: 1.25 },
+          { scale: 1, ease: 'none', scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'top top', scrub: true } },
+        )
+
+        return () => {
+          introCleanup.forEach((c) => c())
+          gsap.ticker.remove(raf)
+          lenis.destroy()
+        }
+      })
+
+      // "A day with us": pin and scroll sideways on wide screens only
+      mm.add(`${MOTION_OK} and (min-width: 900px)`, () => {
+        const track = document.querySelector<HTMLElement>('[data-day-track]')
+        const pin = document.querySelector<HTMLElement>('[data-day-pin]')
+        if (!track || !pin) return
+        const distance = () => track.scrollWidth - window.innerWidth + 64
+        gsap.to(track, {
+          x: () => -distance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: pin,
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        })
+        gsap.fromTo(
+          '[data-day-progress]',
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: { trigger: pin, start: 'top top', end: () => `+=${distance()}`, scrub: true },
+          },
+        )
+      })
+    },
+    { scope },
+  )
+}
