@@ -43,7 +43,7 @@ src/
     Header.tsx            fixed header, underline links, full-screen mobile menu
     Hero.tsx              full-bleed NYC night video, headline, live NY/Jhelum clocks, channel ticker
     Clock.tsx             time-zone helpers for the live clocks
-    Loader.tsx            opening: the Star Solutions logo film, once per visit, with Skip
+    Loader.tsx            opening: logo film in a card on the dark page, then it flies into the header logo (once per visit, Skip)
     BrandOutro.tsx        footer: logo film that plays once and rests on the logo, replay with sound
     Cursor.tsx            desktop follower cursor with labels + magnetic buttons
     Statement.tsx         "Why Starsolutions" manifesto that lights up as you scroll
