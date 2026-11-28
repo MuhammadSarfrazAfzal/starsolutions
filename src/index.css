@@ -159,6 +159,12 @@ ol {
   100% { transform: translate(0, 0); }
 }
 
+/* phones and tablets: the oversized animated noise layer costs too much GPU memory
+   (iOS Safari stops painting and shows black), so it is left out there */
+@media (hover: none), (max-width: 900px) {
+  .grain { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grain { animation: none; }
   *, *::before, *::after {

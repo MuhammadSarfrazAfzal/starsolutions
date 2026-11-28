@@ -1691,6 +1691,15 @@ html.menu-open {
   inset: 0;
   z-index: 150;
   background: var(--ink);
+  /* failsafe: if scripts fail on some device, the opener still gets out of the way */
+  animation: loader-failsafe 0.5s 6s forwards;
+}
+@keyframes loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
 }
 .loader__glow {
   position: absolute;
@@ -1700,9 +1709,8 @@ html.menu-open {
   aspect-ratio: 16 / 9;
   translate: -50% -50%;
   background:
-    radial-gradient(40% 50% at 35% 50%, rgba(44, 20, 224, 0.55), transparent 70%),
-    radial-gradient(40% 50% at 68% 52%, rgba(150, 0, 121, 0.5), transparent 70%);
-  filter: blur(60px);
+    radial-gradient(45% 55% at 35% 50%, rgba(44, 20, 224, 0.42), transparent 75%),
+    radial-gradient(45% 55% at 68% 52%, rgba(150, 0, 121, 0.38), transparent 75%);
   pointer-events: none;
 }
 .loader__logo {

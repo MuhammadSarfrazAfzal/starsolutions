@@ -8,6 +8,38 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 const MOTION_OK = '(prefers-reduced-motion: no-preference)'
 
+/** Everything motion may have hidden or covered, put back to plain visible content */
+function showPlainPage() {
+  try {
+    ScrollTrigger.getAll().forEach((st) => st.kill(true))
+  } catch {
+    /* ignore */
+  }
+  const loader = document.querySelector<HTMLElement>('[data-loader]')
+  if (loader) loader.style.display = 'none'
+  document
+    .querySelectorAll<HTMLElement>(
+      '[data-reveal],[data-step],[data-intro],[data-intro-nav],[data-hero-media],[data-hero-content],.hero__title .line > span,[data-words] .w,.logo svg',
+    )
+    .forEach((el) => {
+      el.style.transform = 'none'
+      el.style.opacity = '1'
+    })
+}
+
+/** Wrap a motion block: if it throws on some browser, fall back to the plain page instead of a blank one */
+function guarded<T>(name: string, fn: () => T) {
+  return () => {
+    try {
+      return fn()
+    } catch (err) {
+      console.error(`[motion:${name}] disabled`, err)
+      showPlainPage()
+      return undefined
+    }
+  }
+}
+
 /**
  * All page motion in one place. Components keep plain markup and opt in with data attributes.
  * Nothing here runs for visitors who prefer reduced motion; the page is complete without it.
@@ -17,11 +49,17 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
     () => {
       const mm = gsap.matchMedia()
 
-      mm.add(MOTION_OK, () => {
+      mm.add(MOTION_OK, guarded('main', () => {
         // Smooth scroll on GSAP's ticker so ScrollTrigger stays in sync
-        const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -72 } })
-        lenis.on('scroll', ScrollTrigger.update)
-        const raf = (t: number) => lenis.raf(t * 1000)
+        // Smooth scroll is optional: if it cannot start on some browser, native scrolling takes over
+        let lenis: Lenis | null = null
+        try {
+          lenis = new Lenis({ lerp: 0.09, anchors: { offset: -72 } })
+          lenis.on('scroll', ScrollTrigger.update)
+        } catch (err) {
+          console.error('smooth scroll unavailable', err)
+        }
+        const raf = (t: number) => lenis?.raf(t * 1000)
         gsap.ticker.add(raf)
         gsap.ticker.lagSmoothing(0)
 
@@ -46,7 +84,7 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
         }
         const introCleanup: (() => void)[] = []
         if (loader && card && headerLogo && !seen) {
-          lenis.stop()
+          lenis?.stop()
           let done = false
           let cancelled = false
           gsap.set(card, { xPercent: -50, yPercent: -50 })
@@ -76,7 +114,7 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
             const t = headerLogo.getBoundingClientRect()
             const r = card.getBoundingClientRect()
             gsap.set(card, { left: r.left, top: r.top, width: r.width, xPercent: 0, yPercent: 0, x: 0, y: 0 })
-            lenis.start()
+            lenis?.start()
             hero.play(0)
             gsap
               .timeline({ onComplete: () => void (loader.style.display = 'none') })
@@ -102,6 +140,15 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
           if (loader) loader.style.display = 'none'
           hero.play(0)
         }
+
+        // Failsafe: whatever happens above, by 7 s the opener is gone and the hero is fully visible
+        const failsafe = window.setTimeout(() => {
+          if (loader && loader.style.display !== 'none') loader.style.display = 'none'
+          if (headerLogo) headerLogo.style.opacity = '1'
+          if (hero.progress() < 1 && !hero.isActive()) hero.progress(1)
+          lenis?.start()
+        }, 7000)
+        introCleanup.push(() => window.clearTimeout(failsafe))
 
         // Channel ticker: steady drift that speeds up and flips with scroll velocity
         const ticker = document.querySelector<HTMLElement>('[data-ticker]')
@@ -205,12 +252,12 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
         return () => {
           introCleanup.forEach((c) => c())
           gsap.ticker.remove(raf)
-          lenis.destroy()
+          lenis?.destroy()
         }
-      })
+      }))
 
       // "A day with us": pin and scroll sideways on wide screens only
-      mm.add(`${MOTION_OK} and (min-width: 900px)`, () => {
+      mm.add(`${MOTION_OK} and (min-width: 900px)`, guarded('day', () => {
         const track = document.querySelector<HTMLElement>('[data-day-track]')
         const pin = document.querySelector<HTMLElement>('[data-day-pin]')
         if (!track || !pin) return
@@ -236,7 +283,7 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
             scrollTrigger: { trigger: pin, start: 'top top', end: () => `+=${distance()}`, scrub: true },
           },
         )
-      })
+      }))
     },
     { scope },
   )

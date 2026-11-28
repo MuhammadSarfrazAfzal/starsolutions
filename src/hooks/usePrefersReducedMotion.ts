@@ -4,8 +4,13 @@ const QUERY = '(prefers-reduced-motion: reduce)'
 
 function subscribe(onChange: () => void) {
   const mql = window.matchMedia(QUERY)
-  mql.addEventListener('change', onChange)
-  return () => mql.removeEventListener('change', onChange)
+  // Safari 13 and older only have the legacy addListener API
+  if (mql.addEventListener) {
+    mql.addEventListener('change', onChange)
+    return () => mql.removeEventListener('change', onChange)
+  }
+  mql.addListener(onChange)
+  return () => mql.removeListener(onChange)
 }
 
 export function usePrefersReducedMotion() {

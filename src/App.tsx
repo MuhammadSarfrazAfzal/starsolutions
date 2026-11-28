@@ -12,6 +12,7 @@ import Finale from './components/Finale'
 import Loader from './components/Loader'
 import Cursor from './components/Cursor'
 import RevealVideo from './components/RevealVideo'
+import Safe from './components/Safe'
 import { useMotion } from './hooks/useMotion'
 import './App.css'
 
@@ -21,25 +22,51 @@ export default function App() {
 
   return (
     <div className="page" ref={page}>
-      <Loader />
+      <Safe name="Loader">
+        <Loader />
+      </Safe>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
-      <Hero />
+      <Safe name="Header">
+        <Header />
+      </Safe>
+      <Safe name="Hero">
+        <Hero />
+      </Safe>
       <main id="main">
-        <Statement />
-        <RevealVideo />
-        <ServiceIndex />
-        <Day />
-        <Story />
-        <Compare />
-        <Process />
-        <Faq />
-        <Finale />
+        <Safe name="Statement">
+          <Statement />
+        </Safe>
+        <Safe name="RevealVideo">
+          <RevealVideo />
+        </Safe>
+        <Safe name="ServiceIndex">
+          <ServiceIndex />
+        </Safe>
+        <Safe name="Day">
+          <Day />
+        </Safe>
+        <Safe name="Story">
+          <Story />
+        </Safe>
+        <Safe name="Compare">
+          <Compare />
+        </Safe>
+        <Safe name="Process">
+          <Process />
+        </Safe>
+        <Safe name="Faq">
+          <Faq />
+        </Safe>
+        <Safe name="Finale">
+          <Finale />
+        </Safe>
       </main>
       <div className="grain" aria-hidden />
-      <Cursor />
+      <Safe name="Cursor">
+        <Cursor />
+      </Safe>
     </div>
   )
 }
