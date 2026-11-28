@@ -1,11 +1,33 @@
+import { useRef, useState } from 'react'
 import { DAY } from '../site'
 import { Clip, Photo } from './Media'
 
 /**
  * "A day with us": a pinned, sideways-scrolling reel across one US workday.
- * On narrow screens the panels simply stack.
+ * On phones it becomes a swipeable carousel with snap points and a step indicator.
  */
 export default function Day() {
+  const viewport = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(0)
+
+  // which panel is centred while swiping (phones only; on desktop the viewport never scrolls)
+  const onScroll = () => {
+    const v = viewport.current
+    if (!v) return
+    const panels = Array.from(v.querySelectorAll<HTMLElement>('.panel'))
+    const mid = v.scrollLeft + v.clientWidth / 2
+    let best = 0
+    panels.forEach((el, i) => {
+      if (Math.abs(el.offsetLeft + el.offsetWidth / 2 - mid) < Math.abs(panels[best].offsetLeft + panels[best].offsetWidth / 2 - mid)) best = i
+    })
+    setActive(best)
+  }
+  const goTo = (i: number) => {
+    const v = viewport.current
+    const el = v?.querySelectorAll<HTMLElement>('.panel')[i]
+    if (v && el) v.scrollTo({ left: el.offsetLeft - (v.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' })
+  }
+
   return (
     <section className="day" id="day" aria-labelledby="day-title">
       <div className="day__pin" data-day-pin>
@@ -27,7 +49,7 @@ export default function Day() {
           <span data-day-progress />
         </div>
 
-        <div className="day__viewport">
+        <div className="day__viewport" ref={viewport} onScroll={onScroll}>
           <ol className="day__track" data-day-track>
             {DAY.map((d, i) => (
               <li className="panel" key={d.et}>
@@ -57,6 +79,22 @@ export default function Day() {
               </li>
             ))}
           </ol>
+        </div>
+
+        <div className="day__dots" aria-label="A day with us, panels">
+          {DAY.map((d, i) => (
+            <button
+              key={d.et}
+              type="button"
+              className={i === active ? 'is-on' : ''}
+              aria-label={`${d.et} New York: ${d.title}`}
+              aria-current={i === active}
+              onClick={() => goTo(i)}
+            />
+          ))}
+          <span className="day__swipe">
+            {String(active + 1).padStart(2, '0')} / {String(DAY.length).padStart(2, '0')} · Swipe
+          </span>
         </div>
       </div>
     </section>

@@ -49,8 +49,8 @@ export default function ServiceIndex() {
             Five ways we <em>grow</em> your business.
           </h2>
           <p className="sec-lede" data-reveal>
-            Hire us for one, or let one team run all of them. Hover a service to see the work, open it to see what is
-            included.
+            Hire us for one, or let one team run all of them. <span className="only-hover">Hover a service to see the work, open</span>
+            <span className="only-touch">Tap a service</span> to see what is included.
           </p>
         </header>
 

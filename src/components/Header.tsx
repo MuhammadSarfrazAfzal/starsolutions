@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { NAV, SITE, whatsappLink } from '../site'
-import logo from '../assets/brand/logo-480.webp'
+import BrandLogo from './BrandLogo'
 import { ArrowUpRight, CloseIcon, MenuIcon } from './Icons'
 
 export function Logo() {
   return (
     <a href="#top" className="logo" aria-label="Star Solutions, back to top">
-      <img src={logo} alt="Star Solutions" width={96} height={46} />
+      <BrandLogo title="Star Solutions" />
     </a>
   )
 }

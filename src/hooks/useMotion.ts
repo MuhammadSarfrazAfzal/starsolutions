@@ -3,11 +3,6 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import Lenis from 'lenis'
-import logoFull from '../assets/media/brand-logo.mp4'
-import logoSmall from '../assets/media/brand-logo-960.mp4'
-
-/** Lighter encode of the logo film on small screens */
-const introSrc = () => (window.innerWidth < 900 ? logoSmall : logoFull)
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -38,14 +33,11 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
           .from('[data-intro-nav]', { y: -20, opacity: 0, duration: 1.2 }, 0.3)
           .from('[data-intro]', { y: 26, opacity: 0, duration: 1.1, stagger: 0.09 }, 0.55)
 
-        // Logo film as the opening, once per visit: plays in a card on the dark page,
-        // freezes on the finished logo, then flies into the header logo as the page fades in
+        // Opening, once per visit: the logo builds itself, holds, then flies into the header logo
         const loader = document.querySelector<HTMLElement>('[data-loader]')
         const card = loader?.querySelector<HTMLElement>('[data-loader-card]')
-        const video = loader?.querySelector<HTMLVideoElement>('[data-loader-video]')
         const skip = loader?.querySelector<HTMLButtonElement>('[data-loader-skip]')
-        const progress = loader?.querySelector<HTMLElement>('[data-loader-progress]')
-        const headerLogo = document.querySelector<HTMLElement>('.logo')
+        const headerLogo = document.querySelector<HTMLElement>('.logo svg')
         let seen = false
         try {
           seen = sessionStorage.getItem('ss-intro') === '1'
@@ -53,68 +45,57 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
           /* storage blocked: just play it */
         }
         const introCleanup: (() => void)[] = []
-        if (loader && card && video && headerLogo && !seen) {
+        if (loader && card && headerLogo && !seen) {
           lenis.stop()
-          const LOGO_AT = 3.1 // seconds into the film where the logo is complete (fade to black follows)
           let done = false
           let cancelled = false
-
           gsap.set(card, { xPercent: -50, yPercent: -50 })
           gsap.set(headerLogo, { opacity: 0 })
-          gsap.from(card, { scale: 0.9, opacity: 0, filter: 'blur(14px)', duration: 1, ease: 'expo.out' })
-          gsap.from('[data-loader-glow]', { opacity: 0, scale: 0.6, duration: 1.6, ease: 'expo.out' })
+
+          const q = (sel: string) => card.querySelector(sel)
+          const build = gsap
+            .timeline({ defaults: { ease: 'expo.out' } })
+            .from('[data-loader-glow]', { opacity: 0, scale: 0.5, duration: 1.8 }, 0)
+            .from(q('[data-logo-s]'), { scale: 0.2, rotate: -140, opacity: 0, transformOrigin: '50% 50%', duration: 1.2 }, 0.1)
+            .from(q('[data-logo-tar]'), { x: -120, opacity: 0, duration: 1.1 }, 0.45)
+            .from(q('[data-logo-line="l"]'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.9 }, 0.8)
+            .from(q('[data-logo-line="r"]'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.9 }, 0.8)
+            .from(q('[data-logo-sub]'), { y: 24, opacity: 0, duration: 0.9 }, 0.85)
 
           const handoff = () => {
             if (done || cancelled) return
             done = true
-            video.pause()
+            build.progress(1)
             try {
               sessionStorage.setItem('ss-intro', '1')
             } catch {
               /* ignore */
             }
-            // Measure where the header logo will rest (the nav starts 20px high for its own intro)
+            // where the header logo rests (the nav starts 20px high for its own entrance)
             const navY = Number(gsap.getProperty('[data-intro-nav]', 'y')) || 0
             const t = headerLogo.getBoundingClientRect()
             const r = card.getBoundingClientRect()
-            gsap.set(card, { left: r.left, top: r.top, width: r.width, height: r.height, xPercent: 0, yPercent: 0, x: 0, y: 0, scale: 1, margin: 0 })
-
+            gsap.set(card, { left: r.left, top: r.top, width: r.width, xPercent: 0, yPercent: 0, x: 0, y: 0 })
             lenis.start()
             hero.play(0)
             gsap
               .timeline({ onComplete: () => void (loader.style.display = 'none') })
               .to('[data-loader-ui]', { opacity: 0, duration: 0.3 }, 0)
-              .to('[data-loader-glow]', { opacity: 0, scale: 1.4, duration: 0.9, ease: 'power2.out' }, 0)
+              .to('[data-loader-glow]', { opacity: 0, scale: 1.5, duration: 0.9, ease: 'power2.out' }, 0)
               .to(loader, { backgroundColor: 'rgba(7, 8, 10, 0)', duration: 0.9, ease: 'power2.inOut' }, 0.15)
-              .to(card, { left: t.left, top: t.top - navY, width: t.width, height: t.height, borderRadius: 14, duration: 1.15, ease: 'expo.inOut' }, 0)
-              .to(video, { scale: 1.3, duration: 1.15, ease: 'expo.inOut' }, 0)
-              .set(headerLogo, { opacity: 1 }, 1.1)
-              .to(card, { opacity: 0, duration: 0.25 }, 1.12)
+              .to(card, { left: t.left, top: t.top - navY, width: t.width, duration: 1.1, ease: 'expo.inOut' }, 0)
+              .set(headerLogo, { opacity: 1 }, 1.08)
+              .set(card, { opacity: 0 }, 1.1)
           }
 
-          const onTime = () => {
-            if (progress) gsap.set(progress, { scaleX: Math.min(1, video.currentTime / LOGO_AT) })
-            if (video.currentTime >= LOGO_AT) handoff()
-          }
-          const safety = gsap.delayedCall(8, handoff)
-          video.addEventListener('timeupdate', onTime)
-          video.addEventListener('ended', handoff)
+          const timer = gsap.delayedCall(2.4, handoff)
           skip?.addEventListener('click', handoff)
           skip?.removeAttribute('tabindex')
-          video.src = introSrc()
-          video.playbackRate = 1.2
-          video.addEventListener('loadedmetadata', () => (video.playbackRate = 1.2), { once: true })
-          video.play().catch((err: DOMException) => {
-            // autoplay blocked or the file failed: show the poster logo briefly, then hand off
-            if (err?.name !== 'AbortError') gsap.delayedCall(0.9, handoff)
-          })
           introCleanup.push(() => {
             cancelled = true
-            safety.kill()
-            video.removeEventListener('timeupdate', onTime)
-            video.removeEventListener('ended', handoff)
+            timer.kill()
+            build.kill()
             skip?.removeEventListener('click', handoff)
-            video.pause()
             gsap.set(headerLogo, { opacity: 1 })
           })
         } else {
@@ -180,7 +161,7 @@ export function useMotion(scope: RefObject<HTMLElement | null>) {
         // Process steps
         gsap.utils.toArray<HTMLElement>('[data-step]').forEach((el) => {
           gsap.from(el, {
-            x: 40,
+            y: 40,
             opacity: 0,
             duration: 1.1,
             ease: 'expo.out',

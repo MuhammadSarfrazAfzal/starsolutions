@@ -4,6 +4,7 @@ import { WhatsAppIcon } from './Icons'
 import { Logo } from './Header'
 import Brief from './Brief'
 import BrandOutro from './BrandOutro'
+import MobileBar from './MobileBar'
 
 const YEAR = new Date().getFullYear()
 
@@ -90,6 +91,7 @@ export default function Finale() {
       <a className="wa-float" href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Chat with Starsolutions on WhatsApp">
         <WhatsAppIcon size={24} />
       </a>
+      <MobileBar />
     </>
   )
 }

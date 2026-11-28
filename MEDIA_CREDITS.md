@@ -33,6 +33,9 @@ The share image `public/og.jpg` is a frame of `x-hero.mp4` with the headline set
 
 ## Brand
 
-The Star Solutions logo film (`src/assets/media/brand-logo*.mp4`) and the logo stills cut from it
-(`src/assets/brand/`, `public/favicon.png`, `public/apple-touch-icon.png`, the logo on `public/og.jpg`)
-are Starsolutions' own brand assets, supplied by the company.
+- **Logo** (`src/components/BrandLogo.tsx`, `src/components/logoPaths.ts`, `public/favicon.*`,
+  `public/apple-touch-icon.png`, the logo on `public/og.jpg`): redrawn as vector from Starsolutions'
+  own 3D logo film for the dark site. The letter shapes are outlines of Poppins Black ("Star") and
+  Montserrat ExtraBold ("SOLUTIONS"), both under the SIL Open Font License, which allows this use.
+- **Brand film** (`src/assets/media/brand-logo.mp4`): Starsolutions' own logo animation, supplied by
+  the company, played from the footer's "Watch the brand film" button.

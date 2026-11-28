@@ -43,8 +43,10 @@ src/
     Header.tsx            fixed header, underline links, full-screen mobile menu
     Hero.tsx              full-bleed NYC night video, headline, live NY/Jhelum clocks, channel ticker
     Clock.tsx             time-zone helpers for the live clocks
-    Loader.tsx            opening: logo film in a card on the dark page, then it flies into the header logo (once per visit, Skip)
-    BrandOutro.tsx        footer: logo film that plays once and rests on the logo, replay with sound
+    BrandLogo.tsx         the vector Star Solutions logo (full lockup or S mark); paths in logoPaths.ts
+    Loader.tsx            opening: the logo builds itself, then flies into the header (once per visit, Skip)
+    MobileBar.tsx         phones: sticky WhatsApp + Call bar after the hero, hidden over the contact form
+    BrandOutro.tsx        footer: large logo + "Watch the brand film" lightbox with the original logo video
     Cursor.tsx            desktop follower cursor with labels + magnetic buttons
     Statement.tsx         "Why Starsolutions" manifesto that lights up as you scroll
     RevealVideo.tsx       "Real people. Real calls." clip that grows to full screen on scroll
@@ -58,7 +60,6 @@ src/
     Brief.tsx             brief builder: pick services, add details, send as WhatsApp or email
     Media.tsx             <Photo> (AVIF/WebP) and <Clip> (lazy muted loop, poster for reduced motion)
     Icons.tsx             small inline icons
-  assets/brand/           logo stills cut from the logo film
   assets/media/           photos and clips (credits in MEDIA_CREDITS.md)
 public/og.jpg             social share image (1200x630)
 ```

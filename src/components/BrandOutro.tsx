@@ -1,68 +1,38 @@
 import { useEffect, useRef, useState } from 'react'
-import clip from '../assets/media/brand-logo-end.mp4'
-import poster from '../assets/media/brand-logo-end-poster.webp'
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import film from '../assets/media/brand-logo.mp4'
+import BrandLogo from './BrandLogo'
 
 /**
- * Footer signature: the logo film plays once when it scrolls into view and rests on the
- * finished logo. Visitors can replay it, with sound if they like.
+ * Footer signature: the full logo, large, with a button that opens the original
+ * Star Solutions logo film (with sound) in a lightbox.
  */
 export default function BrandOutro() {
-  const ref = useRef<HTMLVideoElement>(null)
-  const reduced = usePrefersReducedMotion()
-  const [muted, setMuted] = useState(true)
-  const [playing, setPlaying] = useState(false)
+  const [open, setOpen] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    const v = ref.current
-    if (!v || reduced) return
-    let played = false
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting && !played) {
-          played = true
-          v.play().catch(() => {})
-        }
-      },
-      { threshold: 0.6 },
-    )
-    io.observe(v)
-    return () => io.disconnect()
-  }, [reduced])
-
-  const replay = (withSound: boolean) => {
-    const v = ref.current
-    if (!v) return
-    v.muted = !withSound
-    setMuted(!withSound)
-    v.currentTime = 0
-    v.play().catch(() => {})
-  }
+    const d = dialog.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
 
   return (
     <div className="outro">
-      <video
-        ref={ref}
-        className="outro__video"
-        src={clip}
-        poster={poster}
-        muted={muted}
-        playsInline
-        preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onEnded={() => setPlaying(false)}
-        onPause={() => setPlaying(false)}
-        aria-label="Star Solutions logo animation"
-        disablePictureInPicture
-      />
-      <div className={`outro__controls ${playing ? 'is-playing' : ''}`}>
-        <button type="button" className="outro__btn" onClick={() => replay(false)}>
-          ↻ Replay
+      <BrandLogo className="outro__logo" />
+      <button type="button" className="outro__film" onClick={() => setOpen(true)} data-cursor="Play">
+        <span className="outro__play" aria-hidden>
+          ▶
+        </span>
+        Watch the brand film
+      </button>
+
+      <dialog ref={dialog} className="film" onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+        {open && <video src={film} controls autoPlay playsInline className="film__video" />}
+        <button type="button" className="film__close" onClick={() => setOpen(false)}>
+          Close
         </button>
-        <button type="button" className="outro__btn" onClick={() => replay(true)} aria-label="Replay with sound">
-          {muted ? '♪ Play with sound' : '♪ Sound on'}
-        </button>
-      </div>
+      </dialog>
     </div>
   )
 }
